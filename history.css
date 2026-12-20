@@ -1,0 +1,38 @@
+﻿body.records nav button:first-of-type{border:0;color:#cbd2df}
+body.records nav button:nth-of-type(2){color:white;border-bottom:3px solid #f67bad}
+#ledger .title{justify-content:space-between;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-bottom:24px}
+.metrics section,.ledgerPanel{background:white;border:1px solid #dfe4eb;border-radius:14px;padding:22px;min-width:0}
+.metrics section:first-child{background:#102b4d;color:white;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.metrics strong{display:block;font-size:clamp(18px,2vw,28px);margin:9px 0;overflow-wrap:anywhere}
+.metrics label,.metrics section:first-child small{color:#d2e4f8}
+.metrics input{color:white;background:#234265;border:1px solid #55718e;color-scheme:dark}
+.filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.filters input,.filters select{margin:0;width:auto}
+.filters input{flex:1;min-width:210px}
+#ledger table{font-size:14px;margin-bottom:0}
+#ledger td,#ledger th{text-align:left;width:auto;padding:15px 8px;white-space:normal;overflow-wrap:anywhere}
+#ledger th{font-size:12px}
+#ledger td small{display:block;margin-top:5px;font-size:12px}
+#ledger td:nth-child(4){white-space:nowrap;font-weight:bold}
+#ledger .badge{padding:7px 10px;background:#fff2dc;color:#915208;border:0;border-radius:16px;white-space:nowrap;gap:5px}
+#ledger .paid{background:#daf6e9;color:#087957}
+#ledger .badge svg{width:14px;height:14px}
+#ledger .row.ops{gap:2px}
+#ledger .ops button:hover{background:#eef3fa}
+#empty{text-align:center;padding:32px 0}
+@media(max-width:960px){
+.metrics{grid-template-columns:1fr 1fr;gap:10px}.metrics section:first-child{grid-column:1/-1}.metrics section,.ledgerPanel{padding:14px}
+#ledger table,#ledger tbody{display:block}#ledger thead{display:none}
+#ledger tr{display:grid;grid-template-columns:1fr auto;border-top:1px solid #dae0e8;padding:12px 0;align-items:center}
+#ledger td{padding:6px 0;border:0;min-width:0}
+#ledger td:nth-child(2),#ledger td:nth-child(3){grid-column:1;grid-row:2}
+#ledger td:nth-child(3){grid-row:3}
+#ledger td:nth-child(4){grid-column:2;grid-row:1;text-align:right}
+#ledger td:nth-child(5){grid-row:2;grid-column:2;text-align:right}
+#ledger .badge{margin-left:auto}
+#ledger .ops{justify-content:flex-end}
+.filters select{flex:1}
+#ledger h1{font-size:22px}
+#ledger .title small{display:block;margin-top:8px}
+}
