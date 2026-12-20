@@ -27,7 +27,7 @@ $('paper').innerHTML='<div class="row"><div class="half"><div class="brand"><i c
 previewChange(previous);persist()
 }
 function save(){if(!q.client.trim())return alert('Informe o nome do cliente.');const old=list.find(x=>x.id===q.id);if(old?.paidAt&&valueOfQuote(old)!==valueOfQuote(q)&&!confirm('Alterar também o valor recebido em '+brDate(old.paidAt)+'?'))return;list=[structuredClone(q),...list.filter(x=>x.id!==q.id)];persist();$('heading').textContent='Orçamento';$('status').textContent='Nº '+num()+' • Salvo no histórico';highlight(status)}
-function toggleView(on){document.body.classList.toggle('preview',on);$('switcher').textContent=on?'← Editar':'Ver orçamento →';scrollTo(0,0)}
+function toggleView(on){switchPanel(on)}
 function next(){return Math.max(q.id,...list.map(x=>x.id))+1}
 function fresh(){if(confirm('Abrir novo orçamento? Salve o atual para mantê-lo no histórico.')){q={id:next(),date:today(),items:[],discount:0,days:7};render();backToEditor()}}
 function show(html){$('modal').innerHTML='<button class="bare end" onclick="modal.close()">Fechar ×</button>'+html;$('modal').showModal()}
@@ -36,3 +36,4 @@ function setShop(){let [name,phone]=Array.from(modal.querySelectorAll('input'),x
 function share(){let d=(q.phone||'').replace(/\D/g,'');if(![10,11].includes(d.length))return alert('Informe o WhatsApp com DDD.');window.open('https://wa.me/55'+d+'?text='+encodeURIComponent(shop.name+' • Orçamento '+num()+'\n'+(q.car||'')+'\n'+q.items.map(a=>a[2]+' × '+a[1]).join('\n')+'\nTotal '+total+' • Validade de '+q.days+' dias'),'_blank','noopener')}
 function logout(){localStorage.signedOut='1';document.querySelector('main').hidden=true;document.querySelector('header').hidden=true;modal.innerHTML='<h1>Auto Center Liberdade</h1><p>Demonstração • admin / 1234</p><form><label>Usuário<input required pattern="admin" value="admin"></label><label>Senha<input type="password" required pattern="1234" value="1234"></label><button class="primary">Entrar</button></form>';modal.oncancel=e=>e.preventDefault();modal.querySelector('form').onsubmit=e=>{e.preventDefault();localStorage.removeItem('signedOut');location.reload()};modal.showModal()}
 render();if(localStorage.signedOut)logout()
+

@@ -36,3 +36,14 @@
   .metrics section:hover,details:hover{box-shadow:0 6px 18px #102b4d0c}
  }
 }
+
+@media screen and (max-width:1000px){
+ .grid{overflow-x:clip;overflow-clip-margin:6px}
+ .grid.sliding #editor details,.grid.sliding aside{animation:none}
+ body .grid.sliding > .departing{display:block!important;position:fixed;left:var(--left);top:var(--top);width:var(--width);pointer-events:none;z-index:1}
+ .bottom{z-index:4}
+}
+@media screen and (max-width:1000px){
+ .grid.switched #editor details,.grid.switched aside{animation:none}
+}
+@media screen and (max-width:1000px){.grid{touch-action:pan-y pinch-zoom}}

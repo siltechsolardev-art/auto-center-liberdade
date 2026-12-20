@@ -38,3 +38,60 @@ function historyChange(previous){
   for(let i=0;i<Math.min(10,rows.length);i++)arrive(rows[i],i*25)
  }
 }
+
+const mobileLayout=matchMedia('screen and (max-width:1000px)')
+const panels=document.querySelector('#workspace .grid')
+let endSlide,gesture
+function switchPanel(on){
+ endSlide?.()
+ const moving=mobileLayout.matches && motionAllowed.matches &&
+  on!==document.body.classList.contains('preview') && panels.offsetWidth>0 && panels.animate
+ const editor=$('editor'),paper=panels.querySelector('aside')
+ const [outgoing,incoming]=on?[editor,paper]:[paper,editor]
+ if(moving){
+  const rect=outgoing.getBoundingClientRect()
+  panels.style.setProperty('--top',rect.top+'px')
+  panels.style.setProperty('--left',rect.left+'px')
+  panels.style.setProperty('--width',rect.width+'px')
+  panels.classList.add('sliding','switched')
+  outgoing.classList.add('departing')
+  outgoing.inert=true
+ }
+ document.body.classList.toggle('preview',on)
+ $('switcher').textContent=on?'← Editar':'Ver orçamento →'
+ scrollTo(0,0)
+ if(!moving){panels.classList.remove('switched');return}
+ const distance=on?'100vw':'-100vw'
+ const timing={duration:340,easing:'cubic-bezier(.22,.76,.25,1)',fill:'both'}
+ const enter=incoming.animate([{transform:'translateX('+distance+')'},{transform:'translateX(0)'}],timing)
+ const leave=outgoing.animate([{transform:'translateX(0)'},{transform:'translateX(calc(-1 * '+distance+'))'}],timing)
+ endSlide=()=>{
+  enter.onfinish=null
+  outgoing.classList.remove('departing')
+  outgoing.inert=false
+  panels.classList.remove('sliding')
+  enter.cancel()
+  leave.cancel()
+  endSlide=null
+ }
+ enter.onfinish=endSlide
+}
+mobileLayout.addEventListener('change',()=>endSlide?.())
+panels.addEventListener('touchstart',e=>{
+ const t=e.touches[0]
+ gesture=null
+ if(!mobileLayout.matches||e.touches.length!==1||endSlide||
+    t.clientX<28||t.clientX>innerWidth-28||
+    e.target.closest('input,button,select,textarea,a'))return
+ gesture={x:t.clientX,y:t.clientY,time:e.timeStamp}
+},{passive:true})
+panels.addEventListener('touchcancel',()=>gesture=null)
+panels.addEventListener('touchend',e=>{
+ const start=gesture
+ gesture=null
+ if(!start||e.timeStamp-start.time>750||e.touches.length)return
+ const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.7)return
+ if((dx>0)===document.body.classList.contains('preview'))switchPanel(dx<0)
+},{passive:true})
+
