@@ -1,0 +1,38 @@
+﻿@media screen and (prefers-reduced-motion:no-preference){
+ :root{--ease:cubic-bezier(.2,.75,.25,1)}
+ @keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+ @keyframes reveal{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+ @keyframes shade{from{background-color:transparent}}
+ @keyframes markIn{from{opacity:0;transform:translateX(-9px) skew(25deg) rotate(90deg)}}
+ header .mark{animation:markIn .38s var(--ease)}
+ nav button,.avatar,.title,.bottom,#editor details,aside,.metrics section,.ledgerPanel,#empty{
+  animation:enter .32s var(--ease) backwards
+ }
+ #editor details:nth-child(2),.metrics section:nth-child(2),aside{animation-delay:45ms}
+ #editor details:nth-child(3),.metrics section:nth-child(3){animation-delay:90ms}
+ #editor details:nth-child(4),.ledgerPanel{animation-delay:125ms}
+ dialog[open]{animation:reveal .22s var(--ease)}
+ dialog[open]::backdrop{animation:shade .2s ease-out}
+ button,input,select,textarea,details,summary,.metrics section,#results tr,.live{
+  transition:background-color .18s,color .18s,border-color .18s,box-shadow .2s,transform .2s var(--ease),filter .18s
+ }
+ button svg,summary svg{transition:transform .25s var(--ease),color .2s}
+ button:active{transform:scale(.97)}
+ input:focus,textarea:focus,select:focus{outline:none;border-color:#ad285f;box-shadow:0 0 0 3px #ad285f1a}
+ details:focus-within{border-color:#c3cfe0}
+ @supports (interpolate-size:allow-keywords){
+  details{interpolate-size:allow-keywords}
+  details::details-content{height:0;opacity:0;overflow:clip;overflow-clip-margin:5px;transition:height .26s var(--ease),opacity .2s,content-visibility .26s allow-discrete}
+  details[open]::details-content{height:auto;opacity:1}
+ }
+ @media(hover:hover){
+  button:not(nav button):not(.bare):hover{transform:translateY(-2px);box-shadow:0 4px 10px #102b4d16}
+  nav button:hover,nav button:hover svg{color:white}
+  button:hover svg{transform:scale(1.1)}
+  button:hover svg.lucide-plus{transform:rotate(90deg)}
+  .bare:hover,summary:hover{color:#ad285f}
+  summary:hover svg:first-child{transform:rotate(-6deg)}
+  #results tr:hover{background:#f6f8fc}
+  .metrics section:hover,details:hover{box-shadow:0 6px 18px #102b4d0c}
+ }
+}

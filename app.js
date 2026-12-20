@@ -7,9 +7,9 @@ $('editor').innerHTML=block('user-round','Dados do cliente','<div class="fields"
 rows();update()
 }
 function rows(){
-$('items').innerHTML=q.items.map((a,i)=>'<div class="item">'+field(i+'-1',a[0],'text',a[1])+field(i+'-2','Qtd.','number',a[2])+field(i+'-3','Valor (R$)','number',a[3])+'<button class="bare" title="Remover" onclick="q.items.splice('+i+',1);rows();update()">'+icon('trash-2')+'</button></div>').join('');icons()
+$('items').innerHTML=q.items.map((a,i)=>'<div class="item">'+field(i+'-1',a[0],'text',a[1])+field(i+'-2','Qtd.','number',a[2])+field(i+'-3','Valor (R$)','number',a[3])+'<button class="bare" title="Remover" onclick="removeItem('+i+')">'+icon('trash-2')+'</button></div>').join('');icons()
 }
-function add(s){q.items.push([s?'Serviço':'Peça','',1,0]);rows();update();document.querySelector('.item:last-child input').focus()}
+function add(s){q.items.push([s?'Serviço':'Peça','',1,0]);rows();update();arrive(items.lastElementChild);arrive(paper.querySelector('tbody tr:last-child'));document.querySelector('.item:last-child input').focus()}
 $('editor').oninput=e=>{
 let el=e.target,k=el.dataset.key,v=el.type==='number'?Math.max(0,+el.value):el.value
 if(k==='plate')v=el.value=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7)
@@ -18,15 +18,15 @@ if(k.includes('-')){let [i,j]=k.split('-');q.items[i][j]=v}else q[k]=v
 update()
 }
 function persist(){localStorage.liberdadeDemo=JSON.stringify({list,q,shop})}
-function update(){
+function update(){const previous=total;
 let sub=0,rowsHtml=q.items.map(([type,n,count,p])=>{let unit=Math.round(p*100),line=Math.round(unit*count);sub+=line;return '<tr><td>'+esc(n||type)+'</td><td>'+count+'</td><td>'+money(unit)+'</td><td>'+money(line)+'</td></tr>'}).join('')
 let off=Math.min(sub,Math.round(q.discount*100));total=money(sub-off)
 $('status').textContent='Nº '+num()+'  •  '+q.date
 $('amount').textContent=total
 $('paper').innerHTML='<div class="row"><div class="half"><div class="brand"><i class="mark"></i>'+(shop.name==='Auto Center Liberdade'?'<span class="logo">AUTO CENTER<strong>LIBERDADE</strong></span>':esc(shop.name))+'</div><small>'+esc(shop.phone)+'</small></div><div class="right"><div class="caps">Orçamento</div><b>Nº '+num()+'</b><small>'+q.date+'</small></div></div><hr class="orange"><div class="row"><div class="half"><div class="caps">Cliente</div><b>'+esc(q.client||'—')+'</b>'+esc(q.phone)+'</div><div class="half"><div class="caps">Veículo</div><b>'+esc([q.car,q.year].filter(Boolean).join(' • ')||'—')+'</b>'+esc([q.plate,q.km&&q.km+' km'].filter(Boolean).join(' • '))+'</div></div><table><thead><tr><th>Descrição</th><th>Qtd.</th><th>Unitário</th><th>Total</th></tr></thead>'+rowsHtml+'</table><div class="sum">Subtotal<span>'+money(sub)+'</span></div><div class="sum">Desconto<span>− '+money(off)+'</span></div><div class="sum total">Total<strong>'+total+'</strong></div><hr><small>Validade de '+q.days+' dias • '+esc(q.payment)+'</small><p>'+esc(q.note)+'</p>'
-persist()
+previewChange(previous);persist()
 }
-function save(){if(!q.client.trim())return alert('Informe o nome do cliente.');const old=list.find(x=>x.id===q.id);if(old?.paidAt&&valueOfQuote(old)!==valueOfQuote(q)&&!confirm('Alterar também o valor recebido em '+brDate(old.paidAt)+'?'))return;list=[structuredClone(q),...list.filter(x=>x.id!==q.id)];persist();$('heading').textContent='Orçamento';$('status').textContent='Nº '+num()+' • Salvo no histórico'}
+function save(){if(!q.client.trim())return alert('Informe o nome do cliente.');const old=list.find(x=>x.id===q.id);if(old?.paidAt&&valueOfQuote(old)!==valueOfQuote(q)&&!confirm('Alterar também o valor recebido em '+brDate(old.paidAt)+'?'))return;list=[structuredClone(q),...list.filter(x=>x.id!==q.id)];persist();$('heading').textContent='Orçamento';$('status').textContent='Nº '+num()+' • Salvo no histórico';highlight(status)}
 function toggleView(on){document.body.classList.toggle('preview',on);$('switcher').textContent=on?'← Editar':'Ver orçamento →';scrollTo(0,0)}
 function next(){return Math.max(q.id,...list.map(x=>x.id))+1}
 function fresh(){if(confirm('Abrir novo orçamento? Salve o atual para mantê-lo no histórico.')){q={id:next(),date:today(),items:[],discount:0,days:7};render();backToEditor()}}
@@ -36,4 +36,3 @@ function setShop(){let [name,phone]=Array.from(modal.querySelectorAll('input'),x
 function share(){let d=(q.phone||'').replace(/\D/g,'');if(![10,11].includes(d.length))return alert('Informe o WhatsApp com DDD.');window.open('https://wa.me/55'+d+'?text='+encodeURIComponent(shop.name+' • Orçamento '+num()+'\n'+(q.car||'')+'\n'+q.items.map(a=>a[2]+' × '+a[1]).join('\n')+'\nTotal '+total+' • Validade de '+q.days+' dias'),'_blank','noopener')}
 function logout(){localStorage.signedOut='1';document.querySelector('main').hidden=true;document.querySelector('header').hidden=true;modal.innerHTML='<h1>Auto Center Liberdade</h1><p>Demonstração • admin / 1234</p><form><label>Usuário<input required pattern="admin" value="admin"></label><label>Senha<input type="password" required pattern="1234" value="1234"></label><button class="primary">Entrar</button></form>';modal.oncancel=e=>e.preventDefault();modal.querySelector('form').onsubmit=e=>{e.preventDefault();localStorage.removeItem('signedOut');location.reload()};modal.showModal()}
 render();if(localStorage.signedOut)logout()
-

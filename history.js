@@ -22,6 +22,7 @@ function backToEditor(){
  toggleView(false)
 }
 function drawHistory(){
+ const previous={revenue:revenue.textContent,pending:pending.textContent,allCount:allCount.textContent}
  const day=$('day').value||isoToday()
  const paid=list.filter(x=>x.paidAt===day)
  const open=list.filter(x=>!x.paidAt)
@@ -43,6 +44,7 @@ function drawHistory(){
  $('empty').textContent=list.length?'Nenhum resultado. Ajuste a busca ou o filtro.':'Salve um orçamento para começar o histórico.'
  $('matches').textContent=rows.length+' de '+list.length
  icons()
+ historyChange(previous)
 }
 function action(title,image,fn){
  return '<button class="bare" title="'+title+'" aria-label="'+title+'" onclick="'+fn+'">'+icon(image)+'</button>'
@@ -75,3 +77,4 @@ function loadItem(i,copy){
  render()
  backToEditor()
 }
+
